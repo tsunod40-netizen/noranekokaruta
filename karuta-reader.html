@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ノラネコかるた よみあげ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@400;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap');
+
+  :root {
+    --bg: #fdf6e3;
+    --card-bg: #fff8e7;
+    --orange: #e8651a;
+    --orange-light: #f5924a;
+    --cream: #faecd0;
+    --brown: #5c3a1e;
+    --brown-light: #8b5e3c;
+    --green: #5a8a3c;
+    --green-light: #7ab55a;
+    --shadow: rgba(92,58,30,0.15);
+    --text: #3d2b0e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 20% 80%, rgba(232,101,26,0.06) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(90,138,60,0.06) 0%, transparent 50%);
+    min-height: 100vh;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== HEADER ===== */
+  .app-header {
+    background: var(--orange);
+    color: white;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 3px 12px rgba(232,101,26,0.35);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .app-header h1 {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 1.25rem;
+    letter-spacing: 0.05em;
+  }
+  .header-sub {
+    font-size: 0.7rem;
+    opacity: 0.85;
+    margin-top: 1px;
+  }
+  .header-btn {
+    background: rgba(255,255,255,0.25);
+    border: 2px solid rgba(255,255,255,0.5);
+    color: white;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 700;
+  }
+  .header-btn:hover { background: rgba(255,255,255,0.4); }
+
+  /* ===== HOME SCREEN ===== */
+  #homeScreen {
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+  }
+  .home-hero {
+    text-align: center;
+    margin-bottom: 36px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .cat-emoji {
+    font-size: 4.5rem;
+    display: block;
+    margin-bottom: 12px;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .home-title {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 1.8rem;
+    color: var(--orange);
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+  .home-sub {
+    font-size: 0.85rem;
+    color: var(--brown-light);
+  }
+  .home-cards {
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: fadeUp 0.6s 0.15s ease both;
+  }
+  .home-card {
+    background: var(--card-bg);
+    border: 2px solid var(--cream);
+    border-radius: 20px;
+    padding: 20px 22px;
+    box-shadow: 0 4px 16px var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .home-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px var(--shadow);
+    border-color: var(--orange-light);
+  }
+  .home-card-icon {
+    font-size: 2.2rem;
+    flex-shrink: 0;
+  }
+  .home-card-title {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--brown);
+    margin-bottom: 3px;
+  }
+  .home-card-desc {
+    font-size: 0.75rem;
+    color: var(--brown-light);
+    line-height: 1.5;
+  }
+  .card-count-badge {
+    margin-left: auto;
+    background: var(--orange);
+    color: white;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== PLAY SCREEN ===== */
+  #playScreen { background: var(--bg); }
+  .play-header {
+    background: var(--orange);
+    color: white;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 3px 12px rgba(232,101,26,0.35);
+  }
+  .back-btn {
+    background: rgba(255,255,255,0.25);
+    border: 2px solid rgba(255,255,255,0.5);
+    color: white;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.4); }
+  .play-title-area { flex: 1; }
+  .play-title { font-family: 'Kaisei Decol', serif; font-size: 1.1rem; }
+  .progress-text { font-size: 0.72rem; opacity: 0.85; margin-top: 2px; }
+
+  .play-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 20px;
+    gap: 20px;
+  }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 380px;
+    background: var(--cream);
+    border-radius: 10px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--orange-light));
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+
+  /* Card display */
+  .card-display {
+    width: 100%;
+    max-width: 380px;
+    background: var(--card-bg);
+    border: 3px solid var(--cream);
+    border-radius: 28px;
+    padding: 30px 24px;
+    text-align: center;
+    box-shadow: 0 8px 32px var(--shadow);
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-display::before {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 100px; height: 100px;
+    background: radial-gradient(circle, rgba(232,101,26,0.08), transparent 70%);
+    border-radius: 50%;
+  }
+  .card-kana {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 3.5rem;
+    color: var(--orange);
+    line-height: 1;
+    margin-bottom: 16px;
+    text-shadow: 2px 2px 0 rgba(232,101,26,0.15);
+  }
+  .card-text {
+    font-size: 1.2rem;
+    color: var(--brown);
+    line-height: 1.7;
+    font-weight: 500;
+  }
+  .card-placeholder {
+    color: var(--brown-light);
+    font-size: 0.9rem;
+    opacity: 0.6;
+  }
+
+  /* Status area */
+  .status-area {
+    width: 100%;
+    max-width: 380px;
+    background: var(--cream);
+    border-radius: 16px;
+    padding: 14px 18px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--brown-light);
+    font-weight: 500;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .status-speaking {
+    color: var(--orange);
+    font-weight: 700;
+  }
+  .countdown-number {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 2rem;
+    color: var(--orange);
+    animation: pulse 1s ease infinite;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+  }
+
+  /* Main button */
+  .main-btn {
+    width: 100%;
+    max-width: 380px;
+    padding: 20px;
+    border-radius: 24px;
+    border: none;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+    box-shadow: 0 6px 20px var(--shadow);
+  }
+  .main-btn.ready {
+    background: linear-gradient(135deg, var(--orange), var(--orange-light));
+    color: white;
+  }
+  .main-btn.ready:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(232,101,26,0.4);
+  }
+  .main-btn.ready:active { transform: translateY(0); }
+  .main-btn.disabled {
+    background: var(--cream);
+    color: var(--brown-light);
+    pointer-events: none;
+  }
+  .btn-icon { font-size: 1.3rem; margin-right: 8px; }
+
+  /* Finish screen */
+  .finish-area {
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+    padding: 20px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .finish-emoji { font-size: 4rem; display: block; margin-bottom: 16px; }
+  .finish-title {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 1.8rem;
+    color: var(--orange);
+    margin-bottom: 10px;
+  }
+  .finish-sub { color: var(--brown-light); font-size: 0.9rem; margin-bottom: 28px; line-height: 1.7; }
+  .finish-btn {
+    background: linear-gradient(135deg, var(--orange), var(--orange-light));
+    color: white;
+    border: none;
+    padding: 16px 40px;
+    border-radius: 50px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(232,101,26,0.35);
+    transition: all 0.2s;
+  }
+  .finish-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(232,101,26,0.4); }
+
+  /* ===== EDIT SCREEN ===== */
+  #editScreen { background: var(--bg); }
+  .edit-header {
+    background: var(--green);
+    color: white;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 3px 12px rgba(90,138,60,0.35);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .edit-title { font-family: 'Kaisei Decol', serif; font-size: 1.1rem; flex: 1; }
+  .edit-save-btn {
+    background: rgba(255,255,255,0.25);
+    border: 2px solid rgba(255,255,255,0.5);
+    color: white;
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .edit-save-btn:hover { background: rgba(255,255,255,0.4); }
+  .back-btn-green {
+    background: rgba(255,255,255,0.25);
+    border: 2px solid rgba(255,255,255,0.5);
+    color: white;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .back-btn-green:hover { background: rgba(255,255,255,0.4); }
+
+  .edit-body { padding: 16px 16px 80px; }
+  .edit-guide {
+    background: rgba(90,138,60,0.1);
+    border: 2px solid rgba(90,138,60,0.25);
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-size: 0.8rem;
+    color: var(--green);
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .edit-guide strong { font-weight: 700; }
+  .kana-section { margin-bottom: 8px; }
+  .kana-label {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 1.4rem;
+    color: var(--orange);
+    background: var(--cream);
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 8px var(--shadow);
+    font-weight: 700;
+  }
+  .card-input-wrap {
+    background: var(--card-bg);
+    border: 2px solid var(--cream);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    transition: border-color 0.2s;
+  }
+  .card-input-wrap:focus-within { border-color: var(--orange-light); }
+  .input-kana-badge {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 1.1rem;
+    color: var(--orange);
+    background: var(--cream);
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .card-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 0.9rem;
+    color: var(--brown);
+    outline: none;
+  }
+  .card-input::placeholder { color: rgba(92,58,30,0.3); }
+  .add-card-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--cream);
+    border: 2px dashed rgba(90,138,60,0.4);
+    border-radius: 14px;
+    color: var(--green);
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 4px;
+  }
+  .add-card-btn:hover { background: rgba(90,138,60,0.1); border-color: var(--green); }
+  .delete-btn {
+    background: none; border: none;
+    color: rgba(92,58,30,0.3);
+    font-size: 1rem; cursor: pointer;
+    padding: 4px;
+    transition: color 0.2s;
+    flex-shrink: 0;
+  }
+  .delete-btn:hover { color: #e05a5a; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%; transform: translateX(-50%);
+    background: var(--brown);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Paw prints decoration */
+  .paw { position: fixed; opacity: 0.04; font-size: 1.5rem; pointer-events: none; }
+
+  /* Speaking animation */
+  .sound-wave {
+    display: inline-flex;
+    gap: 3px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .sound-wave span {
+    width: 4px;
+    background: var(--orange);
+    border-radius: 2px;
+    animation: wave 0.8s ease-in-out infinite;
+  }
+  .sound-wave span:nth-child(1) { height: 8px; animation-delay: 0s; }
+  .sound-wave span:nth-child(2) { height: 14px; animation-delay: 0.15s; }
+  .sound-wave span:nth-child(3) { height: 10px; animation-delay: 0.3s; }
+  @keyframes wave {
+    0%,100% { transform: scaleY(0.5); }
+    50% { transform: scaleY(1); }
+  }
+
+  .card-display.reading {
+    border-color: var(--orange-light);
+    box-shadow: 0 8px 32px rgba(232,101,26,0.25), 0 0 0 4px rgba(232,101,26,0.1);
+  }
+  .card-display.waiting {
+    border-color: rgba(90,138,60,0.4);
+  }
+</style>
+</head>
+<body>
+
+<!-- Paw prints -->
+<div class="paw" style="top:10%;left:5%">🐾</div>
+<div class="paw" style="top:30%;right:8%">🐾</div>
+<div class="paw" style="top:60%;left:3%">🐾</div>
+<div class="paw" style="top:80%;right:5%">🐾</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== HOME SCREEN ===== -->
+<div class="screen active" id="homeScreen">
+  <div class="app-header">
+    <div>
+      <div class="app-header h1" style="font-family:'Kaisei Decol',serif;font-size:1.25rem;font-weight:700">🐱 ノラネコかるた</div>
+      <div class="header-sub">よみあげアプリ</div>
+    </div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px;">
+    <div class="home-hero">
+      <span class="cat-emoji">🐱</span>
+      <div class="home-title">ノラネコぐんだん<br>かるた</div>
+      <div class="home-sub" id="homeSubText">読み札を登録してあそぼう！</div>
+    </div>
+    <div class="home-cards">
+      <div class="home-card" id="startBtn" onclick="startGame()">
+        <div class="home-card-icon">🎴</div>
+        <div>
+          <div class="home-card-title">かるたをはじめる</div>
+          <div class="home-card-desc">ランダムに読み上げます<br>ボタンを押してから3秒後に読み始めます</div>
+        </div>
+        <div class="card-count-badge" id="cardCountBadge">0枚</div>
+      </div>
+      <div class="home-card" onclick="goToEdit()">
+        <div class="home-card-icon">✏️</div>
+        <div>
+          <div class="home-card-title">読み札を登録・編集</div>
+          <div class="home-card-desc">カルタを見ながら読み文を<br>入力してください</div>
+        </div>
+        <div style="color:var(--brown-light);margin-left:auto;font-size:1.2rem">›</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PLAY SCREEN ===== -->
+<div class="screen" id="playScreen">
+  <div class="play-header">
+    <button class="back-btn" onclick="stopAndGoHome()">‹</button>
+    <div class="play-title-area">
+      <div class="play-title">🎴 よみあげちゅう</div>
+      <div class="progress-text" id="progressText">0 / 0まい</div>
+    </div>
+  </div>
+  <div class="play-body" id="playBody">
+    <!-- Dynamic content -->
+  </div>
+</div>
+
+<!-- ===== EDIT SCREEN ===== -->
+<div class="screen" id="editScreen">
+  <div class="edit-header">
+    <button class="back-btn-green" onclick="goToHome()">‹</button>
+    <div class="edit-title">✏️ 読み札を登録</div>
+    <button class="edit-save-btn" onclick="saveCards()">保存する</button>
+  </div>
+  <div class="edit-body" id="editBody">
+    <div class="edit-guide">
+      <strong>📖 使い方</strong><br>
+      カルタを見ながら「あ」から「ん」まで、読み文を入力してください。<br>
+      同じかなで複数の札がある場合は「＋追加」で増やせます。
+    </div>
+    <!-- Kana sections will be generated here -->
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const KANA_ORDER = ['あ','い','う','え','お','か','き','く','け','こ','さ','し','す','せ','そ','た','ち','つ','て','と','な','に','ぬ','ね','の','は','ひ','ふ','へ','ほ','ま','み','む','め','も','や','ゆ','よ','ら','り','る','れ','ろ','わ','を','ん'];
+
+let cards = {}; // { 'あ': ['あのこはだれ？...', ...], ... }
+let shuffledCards = [];
+let currentIndex = 0;
+let isPlaying = false;
+let countdownTimer = null;
+let countdownVal = 0;
+
+// ===== STORAGE =====
+function loadCards() {
+  try {
+    const saved = localStorage.getItem('noranekoKaruta_cards');
+    if (saved) cards = JSON.parse(saved);
+  } catch(e) {}
+}
+
+function saveCardsToStorage() {
+  localStorage.setItem('noranekoKaruta_cards', JSON.stringify(cards));
+}
+
+function getAllCards() {
+  let all = [];
+  for (const kana of KANA_ORDER) {
+    if (cards[kana]) {
+      for (const text of cards[kana]) {
+        if (text.trim()) all.push({ kana, text: text.trim() });
+      }
+    }
+  }
+  return all;
+}
+
+// ===== SHUFFLE =====
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ===== SPEECH =====
+function speak(text, onEnd) {
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'ja-JP';
+  utter.rate = 0.75;
+  utter.pitch = 1.0;
+  utter.volume = 1.0;
+  if (onEnd) utter.onend = onEnd;
+  window.speechSynthesis.speak(utter);
+}
+
+function speakCard(card, onEnd) {
+  // Read twice with a pause
+  const pause = 1200;
+  speak(card.text, () => {
+    setTimeout(() => {
+      speak(card.text, onEnd);
+    }, pause);
+  });
+}
+
+// ===== HOME =====
+function updateHomeBadge() {
+  const all = getAllCards();
+  const badge = document.getElementById('cardCountBadge');
+  const sub = document.getElementById('homeSubText');
+  badge.textContent = all.length + '枚';
+  if (all.length === 0) {
+    sub.textContent = '読み札を登録してあそぼう！';
+  } else {
+    sub.textContent = `${all.length}枚の読み札が登録されています`;
+  }
+}
+
+function goToHome() {
+  showScreen('homeScreen');
+  updateHomeBadge();
+}
+
+// ===== GAME =====
+function startGame() {
+  const all = getAllCards();
+  if (all.length === 0) {
+    showToast('まず読み札を登録してください！');
+    return;
+  }
+  shuffledCards = shuffle(all);
+  currentIndex = 0;
+  isPlaying = false;
+  showScreen('playScreen');
+  renderPlayState('waiting');
+}
+
+function stopAndGoHome() {
+  window.speechSynthesis.cancel();
+  if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+  isPlaying = false;
+  goToHome();
+}
+
+function renderPlayState(state) {
+  const body = document.getElementById('playBody');
+  const progressText = document.getElementById('progressText');
+  const total = shuffledCards.length;
+
+  if (state === 'finished') {
+    progressText.textContent = `${total} / ${total}まい`;
+    body.innerHTML = `
+      <div class="finish-area">
+        <span class="finish-emoji">🎉</span>
+        <div class="finish-title">おわり！</div>
+        <div class="finish-sub">ぜんぶよみました！<br>${total}まい、よくできました ✨</div>
+        <button class="finish-btn" onclick="startGame()">もういちどあそぶ</button>
+        <br><br>
+        <button onclick="stopAndGoHome()" style="background:none;border:none;color:var(--brown-light);font-family:'Zen Maru Gothic',sans-serif;font-size:0.85rem;cursor:pointer;text-decoration:underline;">ホームへもどる</button>
+      </div>`;
+    return;
+  }
+
+  progressText.textContent = `${currentIndex} / ${total}まい`;
+
+  const progressPct = total > 0 ? (currentIndex / total) * 100 : 0;
+  const currentCard = shuffledCards[currentIndex];
+
+  if (state === 'waiting') {
+    body.innerHTML = `
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${progressPct}%"></div></div>
+      <div class="card-display waiting" id="cardDisplay">
+        ${currentIndex > 0 ? `
+          <div style="font-size:0.75rem;color:var(--brown-light);margin-bottom:8px">さっきのふだ</div>
+          <div class="card-kana">${shuffledCards[currentIndex-1].kana}</div>
+          <div class="card-text" style="opacity:0.6">${shuffledCards[currentIndex-1].text}</div>
+        ` : `
+          <div class="card-placeholder">ボタンをおしてはじめよう！</div>
+        `}
+      </div>
+      <div class="status-area">つぎのふだへ　→　ボタンをおしてね</div>
+      <button class="main-btn ready" onclick="onNextPressed()">
+        <span class="btn-icon">🎴</span>つぎのふだ
+      </button>`;
+  } else if (state === 'countdown') {
+    body.innerHTML = `
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${progressPct}%"></div></div>
+      <div class="card-display" id="cardDisplay">
+        <div class="card-placeholder">よみあげます…</div>
+      </div>
+      <div class="status-area"><span class="countdown-number" id="countdownNum">${countdownVal}</span></div>
+      <button class="main-btn disabled">
+        <span class="btn-icon">⏳</span>まっててね…
+      </button>`;
+  } else if (state === 'reading') {
+    body.innerHTML = `
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${progressPct}%"></div></div>
+      <div class="card-display reading" id="cardDisplay">
+        <div class="card-kana">${currentCard.kana}</div>
+        <div class="card-text">${currentCard.text}</div>
+      </div>
+      <div class="status-area status-speaking">よんでいます
+        <span class="sound-wave"><span></span><span></span><span></span></span>
+      </div>
+      <button class="main-btn disabled">
+        <span class="btn-icon">🔊</span>よんでいます…
+      </button>`;
+  }
+}
+
+function onNextPressed() {
+  if (isPlaying) return;
+  isPlaying = true;
+  countdownVal = 3;
+  renderPlayState('countdown');
+
+  // iOS Safari対策：タップの瞬間に無音utteranceで音声エンジンを起動しておく
+  const unlock = new SpeechSynthesisUtterance('');
+  unlock.volume = 0;
+  window.speechSynthesis.speak(unlock);
+
+  countdownTimer = setInterval(() => {
+    countdownVal--;
+    const el = document.getElementById('countdownNum');
+    if (el) el.textContent = countdownVal;
+    if (countdownVal <= 0) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+      readCurrentCard();
+    }
+  }, 1000);
+}
+
+function readCurrentCard() {
+  renderPlayState('reading');
+  const card = shuffledCards[currentIndex];
+  speakCard(card, () => {
+    currentIndex++;
+    isPlaying = false;
+    if (currentIndex >= shuffledCards.length) {
+      setTimeout(() => renderPlayState('finished'), 400);
+    } else {
+      setTimeout(() => renderPlayState('waiting'), 400);
+    }
+  });
+}
+
+// ===== EDIT =====
+function goToEdit() {
+  showScreen('editScreen');
+  renderEditScreen();
+}
+
+function renderEditScreen() {
+  const body = document.getElementById('editBody');
+  let html = `<div class="edit-guide">
+    <strong>📖 使い方</strong><br>
+    カルタを見ながら読み文を入力してください。<br>
+    同じかなで複数の札がある場合は「＋追加」で増やせます。
+  </div>`;
+
+  for (const kana of KANA_ORDER) {
+    const entries = cards[kana] || [''];
+    html += `<div class="kana-section">
+      <div class="kana-label">${kana}</div>`;
+    entries.forEach((text, i) => {
+      html += `<div class="card-input-wrap">
+        <div class="input-kana-badge">${kana}</div>
+        <input class="card-input" type="text" placeholder="${kana}…（よみふだのことばをにゅうりょく）"
+          value="${escapeHtml(text)}"
+          data-kana="${kana}" data-index="${i}"
+          oninput="onInputChange(this)">
+        ${i > 0 ? `<button class="delete-btn" onclick="deleteCard('${kana}',${i})">✕</button>` : ''}
+      </div>`;
+    });
+    html += `<button class="add-card-btn" onclick="addCard('${kana}')">＋ 「${kana}」をもう1枚追加</button>
+    </div>`;
+  }
+  body.innerHTML = html;
+}
+
+function escapeHtml(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function onInputChange(el) {
+  const kana = el.dataset.kana;
+  const idx = parseInt(el.dataset.index);
+  if (!cards[kana]) cards[kana] = [''];
+  cards[kana][idx] = el.value;
+}
+
+function addCard(kana) {
+  if (!cards[kana]) cards[kana] = [''];
+  cards[kana].push('');
+  renderEditScreen();
+  // Scroll to newly added input
+  setTimeout(() => {
+    const inputs = document.querySelectorAll(`[data-kana="${kana}"]`);
+    if (inputs.length) inputs[inputs.length-1].focus();
+  }, 50);
+}
+
+function deleteCard(kana, idx) {
+  if (!cards[kana]) return;
+  cards[kana].splice(idx, 1);
+  if (cards[kana].length === 0) cards[kana] = [''];
+  renderEditScreen();
+}
+
+function saveCards() {
+  // Collect all current input values
+  const inputs = document.querySelectorAll('.card-input');
+  inputs.forEach(el => {
+    const kana = el.dataset.kana;
+    const idx = parseInt(el.dataset.index);
+    if (!cards[kana]) cards[kana] = [];
+    cards[kana][idx] = el.value;
+  });
+  // Clean empty
+  for (const kana of KANA_ORDER) {
+    if (cards[kana]) {
+      cards[kana] = cards[kana].filter(t => t.trim());
+      if (cards[kana].length === 0) delete cards[kana];
+    }
+  }
+  saveCardsToStorage();
+  const count = getAllCards().length;
+  showToast(`✅ ${count}枚の読み札を保存しました！`);
+  setTimeout(() => goToHome(), 1200);
+}
+
+// ===== UI UTILS =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== INIT =====
+loadCards();
+updateHomeBadge();
+</script>
+</body>
+</html>
